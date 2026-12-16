@@ -2,6 +2,8 @@
 
 > 一款完全离线的《周易》六十四卦学习与查阅应用：纯本地网页版 + Android 安装包，零网络请求、零权限。
 
+**在线预览**：<https://ponky369.github.io/yijing-64/> ｜ **下载安装包**：[Releases](https://github.com/Ponky369/yijing-64/releases/latest)
+
 <p align="center">
   <img src="screenshots/01-home-mobile.png" width="220" alt="首页：先天八卦六十四卦方阵">
   <img src="screenshots/03-hexagram-overview.png" width="220" alt="卦象详情">
@@ -13,7 +15,7 @@
 「易经六十四卦 · 离线全典」把通行本六十四卦的经传原文、白话译文、传统诸家解说、象意图谱、卦变关系和人生领域的引申解读，全部装进一个可以断网使用的应用里。
 
 - **网页版**：`yijing-web/` 目录是一套零依赖的静态单页应用，双击 `index.html`（`file://`）即可运行，也可以放到任意静态托管上。
-- **Android 版**：`yijing-apk/` 用系统 WebView 封装同一套网页，内嵌全部资源；**不声明任何权限（连 INTERNET 都没有）**，从系统层面保证纯离线。安装包见 [Releases](../../releases)。
+- **Android 版**：`yijing-apk/` 用系统 WebView 封装同一套网页，内嵌全部资源；**不声明任何权限（连 INTERNET 都没有）**，从系统层面保证纯离线。安装包见 [Releases](https://github.com/Ponky369/yijing-64/releases/latest)。
 
 ## 功能
 
@@ -51,7 +53,7 @@
 
 ### Android 版
 
-前往 [Releases](../../releases) 下载 `yijing-v1.0.0-release.apk` 安装。要求 Android 7.0（API 24）及以上；应用不申请任何权限。
+前往 [Releases](https://github.com/Ponky369/yijing-64/releases/latest) 下载 `yijing-v1.0.0-release.apk` 安装。要求 Android 7.0（API 24）及以上；应用不申请任何权限。
 
 ## 仓库结构
 
