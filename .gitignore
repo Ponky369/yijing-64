@@ -1,0 +1,30 @@
+# Android / Gradle
+*.iml
+.gradle/
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# 签名与密钥（绝不入库）
+yijing-apk/keystore/
+*.jks
+*.keystore
+keystore.properties
+
+# 构建产物
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 由 Gradle 任务从 yijing-web 同步生成的副本
+yijing-apk/app/src/main/assets/www/
+
+# Python / 系统
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
