@@ -27,6 +27,7 @@ body{
     repeating-linear-gradient(0deg, rgba(120,100,60,.022) 0 1px, transparent 1px 3px);
   min-height:100vh;
   padding-bottom:76px;
+  overflow-x:hidden;overflow-x:clip;
   -webkit-font-smoothing:antialiased;
 }
 body.no-nav{padding-bottom:24px}
@@ -56,6 +57,7 @@ p{margin:0}
 
 /* ---------- 布局 ---------- */
 .wrap{max-width:780px;margin:0 auto;padding:14px 12px 10px}
+#app{touch-action:pan-y;-webkit-user-drag:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 14px;margin-bottom:14px}
 .card.flat{box-shadow:none}
 .sec-title{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em;margin:20px 2px 10px;color:var(--ink)}
@@ -127,7 +129,7 @@ p{margin:0}
 .iconbtn.faved{color:var(--accent)}
 
 .tabs{position:sticky;top:54px;z-index:30;display:flex;gap:0;overflow:visible;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 2px}
-.tabs a{flex:1 1 0;min-width:0;padding:10px 0 8px;text-align:center;font-size:clamp(10.8px,3.15vw,13.5px);line-height:1.25;color:var(--ink-3);border-bottom:2px solid transparent;letter-spacing:0;white-space:nowrap;text-decoration:none}
+.tabs a{flex:1 1 0;min-width:0;padding:10px 0 8px;text-align:center;font-size:clamp(10.8px,3.15vw,13.5px);line-height:1.25;color:var(--ink-3);border-bottom:2px solid transparent;letter-spacing:0;white-space:nowrap;text-decoration:none;transition:color .16s ease,border-color .16s ease}
 .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
 
 .ai-card{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--accent-soft) 0%,var(--card) 46%,var(--card) 100%);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-left:3px solid var(--accent);padding:14px 14px 12px}
@@ -330,7 +332,7 @@ textarea.note-area:focus{border-color:var(--accent)}
 /* 底部导航 */
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .bottomnav .in{display:flex;width:100%;max-width:780px}
-.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font-size:10.5px;color:var(--ink-3);letter-spacing:.08em}
+.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;transition:color .16s ease}
 .bottomnav a .i{font-size:17px;line-height:1;font-family:var(--kai)}
 .bottomnav a.on{color:var(--accent)}
 .bottomnav a.on .i{font-weight:700}
@@ -374,4 +376,9 @@ body.no-nav .bottomnav{display:none}
   .acc .ab .kvgrid{grid-template-columns:1fr}
   .acc .ab .kv,.acc .ab .kv:nth-child(odd){border-right:none}
 }
+/* 滑动切换：新板块自滑动方向一侧滑入，接在滑出动画之后 */
+@keyframes slideInNext{from{opacity:0;transform:translate3d(46px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes slideInPrev{from{opacity:0;transform:translate3d(-46px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#app.slide-next{animation:slideInNext .28s cubic-bezier(.22,.8,.24,1) both}
+#app.slide-prev{animation:slideInPrev .28s cubic-bezier(.22,.8,.24,1) both}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -152,11 +152,21 @@
     else if (r.route === 'search') { html = viewSearch(); title = '搜索'; sub = '卦名 · 卦序 · 关键词'; body.classList.remove('no-nav'); }
     else if (r.route === 'favs') { html = viewFavs(); title = '收藏与笔记'; sub = '本地保存'; body.classList.remove('no-nav'); }
     else if (r.route === 'settings') { html = viewSettings(); title = '设置'; sub = '离线 · 无网络权限'; body.classList.remove('no-nav'); }
+    if (app.style.transform || app.style.opacity || app.style.transition) { app.style.transition = 'none'; app.style.transform = ''; app.style.opacity = ''; }
+    app.classList.remove('slide-next', 'slide-prev');
     app.innerHTML = html;
     document.getElementById('topbar').innerHTML = topbarHTML(title, sub, back);
     document.getElementById('bnav').innerHTML = bnavHTML(r.route, state.tab);
     window.scrollTo(0, 0);
     applyTheme();
+    if (pendingSlide) {
+      var pcls = pendingSlide === 'next' ? 'slide-next' : 'slide-prev';
+      pendingSlide = null; swipe.busy = false;
+      void app.offsetWidth;                     // 重启入场动画
+      app.classList.add(pcls);
+      clearTimeout(render._slideT);
+      render._slideT = setTimeout(function () { app.classList.remove('slide-next', 'slide-prev'); }, 360);
+    }
     if (r.route === 'search') { var inp = document.getElementById('searchInput'); if (inp) { inp.focus(); var v = inp.value; inp.setSelectionRange(v.length, v.length); } }
   }
   function topbarHTML(title, sub, back) {
@@ -620,11 +630,138 @@
       '<div class="setrow"><div class="k">正文字号<small>全文阅读字号</small></div>' + seg('fs', [['s', '小'], ['m', '中'], ['l', '大']], S.fs) + '</div></div>' +
       '<div class="card"><span class="label">数据</span>' +
       '<div class="setrow"><div class="k">本地数据<small>收藏 ' + Object.keys(S.favs).length + ' 卦 · 爻 ' + Object.keys(S.favLines).length + ' 条 · 笔记 ' + Object.keys(S.notes).filter(function (k) { return S.notes[k]; }).length + ' 条 · 浏览记录 ' + S.history.length + ' 条</small></div><button class="btn" data-act="wipe">清除全部本地数据</button></div></div>' +
-      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0.1）</p>' +
-      '<p class="tr" style="margin-top:6px">纯本地运行的单页应用：不联网、无请求、无账号、无追踪、无广告。所有数据与图片都在本文件夹内，断网或飞行模式下可完整使用。</p>' +
+      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0.2）</p>' +
+      '<p class="tr" style="margin-top:6px">纯本地运行的单页应用：不联网、无请求、无账号、无追踪、无广告。所有数据与图片都在本文件夹内，断网或飞行模式下可完整使用。<br>手势：首页板块与卦内板块均可左右滑动切换，跟随手指、松手回弹；桌面端可用 ← → 方向键。</p>' +
       '<div class="label" style="margin-top:12px">内容来源</div><p class="tr small">· 经传原文：维基文库《周易》校勘本（开源整理，已核校）<br>· 白话译文与传统诸家解说：yj.wiki（易经百科）六十四卦详解<br>· 象意图、互错综关系图、纳甲图：yj.wiki（现代绘制 / 表格图）<br>· 象意元素解读、人生九领域、知识库：本应用整理撰写<br>· AI 解析总结（概览置顶）：由 AI 综合本卦经传、象意图与人生解读生成，仅供参考<br>· 卦序、八宫、世应、纳甲六亲、互错综、变卦：程序计算</p>' +
       '<div class="label" style="margin-top:12px">声明</div><p class="tr small">本应用为传统文化学习工具。人生解读为义理引申，「AI 解析总结」由模型自动生成、可能存在疏漏或偏差，均不构成医疗、法律、投资等专业建议；占断类内容仅作了解，请勿迷信。</p></div>';
   }
+
+  /* ---------------- 手势：左右滑动切换 ---------------- */
+  var SECTIONS = [['home', '#/home'], ['search', '#/search'], ['know', '#/know'], ['favs', '#/favs'], ['settings', '#/settings']];
+  var pendingSlide = null;
+  var swipe = { x: 0, y: 0, t: 0, lock: 0, dx: 0, active: false, ignore: false, busy: false, timer: 0 };
+  function appEl() { return document.getElementById('app'); }
+  function tabIndex(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return i; return 0; }
+  function sectionIndex(r) { if (r === 'knowd') return 2; for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][0] === r) return i; return -1; }
+  function knowIndex() { for (var i = 0; i < KNOW.length; i++) if (KNOW[i].id === state.kid) return i; return -1; }
+  function canGo(dir) {
+    if (state.route === 'detail') { var i = tabIndex(state.tab) + dir; return i >= 0 && i < TABS.length; }
+    if (state.route === 'knowd') return KNOW.length > 1;
+    var si = sectionIndex(state.route);
+    return si >= 0 && si + dir >= 0 && si + dir < SECTIONS.length;
+  }
+  function goBySwipe(dir) {
+    pendingSlide = dir > 0 ? 'next' : 'prev';
+    if (state.route === 'detail') {
+      location.replace('#/hex/' + state.no + '/' + TABS[tabIndex(state.tab) + dir][0]);
+    } else if (state.route === 'knowd') {
+      var i = knowIndex(); if (i < 0) { pendingSlide = null; swipe.busy = false; return; }
+      location.hash = '#/know/' + KNOW[(i + dir + KNOW.length) % KNOW.length].id;
+    } else {
+      var si = sectionIndex(state.route) + dir;
+      if (si < 0 || si >= SECTIONS.length) { pendingSlide = null; swipe.busy = false; return; }
+      location.hash = SECTIONS[si][1];
+    }
+  }
+  function resetAppMotion() {
+    var a = appEl(); if (!a) return;
+    a.style.transition = 'none'; a.style.transform = ''; a.style.opacity = '';
+  }
+  // 松手未达阈值：带回弹地滑回原位
+  function snapBack() {
+    var a = appEl(); if (!a) return;
+    a.classList.remove('slide-next', 'slide-prev');
+    a.style.transition = 'transform .3s cubic-bezier(.2,.85,.3,1), opacity .3s ease';
+    a.style.transform = 'translate3d(0,0,0)';
+    a.style.opacity = '1';
+    clearTimeout(swipe.timer);
+    swipe.timer = setTimeout(function () { resetAppMotion(); }, 330);
+  }
+  // 达到阈值：先顺势滑出，再由 render 让新板块自另一侧滑入
+  function commitSwipe(dir) {
+    var a = appEl(); if (!a) return;
+    swipe.busy = true;
+    a.classList.remove('slide-next', 'slide-prev');
+    a.style.transition = 'transform .14s cubic-bezier(.45,0,.75,.35), opacity .14s ease-in';
+    a.style.transform = 'translate3d(' + (dir > 0 ? -54 : 54) + 'px,0,0)';
+    a.style.opacity = '0.18';
+    clearTimeout(swipe.timer);
+    swipe.timer = setTimeout(function () { goBySwipe(dir); }, 120);
+  }
+  // 拖动跟手：内容随手指位移并带阻尼，到边界时更「拉不动」
+  function swipeXform(dx) {
+    var a = appEl(); if (!a) return;
+    var dir = dx < 0 ? 1 : -1;
+    var k = canGo(dir) ? 0.38 : 0.12;
+    var tx = Math.max(-36, Math.min(36, dx * k));
+    a.classList.remove('slide-next', 'slide-prev');
+    a.style.transition = 'none';
+    a.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0)';
+    a.style.opacity = String((1 - Math.min(Math.abs(tx) / 340, 0.1)).toFixed(3));
+  }
+  document.addEventListener('touchstart', function (ev) {
+    if (ev.touches.length !== 1) { swipe.active = false; swipe.ignore = true; return; }
+    if (swipe.busy) { swipe.active = false; return; }
+    var t = ev.target, ignore = false;
+    if (t && t.closest) {
+      if (t.closest('input,textarea,select,[data-noswipe]')) ignore = true;
+      else {
+        var el = t;
+        while (el && el !== document.body) {
+          var cs = getComputedStyle(el);
+          if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 4) { ignore = true; break; }
+          el = el.parentElement;
+        }
+      }
+    }
+    swipe.active = true; swipe.ignore = ignore; swipe.lock = 0; swipe.dx = 0;
+    clearTimeout(swipe.timer);
+    if (ignore) return;
+    swipe.x = ev.touches[0].clientX; swipe.y = ev.touches[0].clientY; swipe.t = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchmove', function (ev) {
+    if (!swipe.active || swipe.ignore || ev.touches.length !== 1) return;
+    var dx = ev.touches[0].clientX - swipe.x, dy = ev.touches[0].clientY - swipe.y;
+    swipe.dx = dx;
+    if (!swipe.lock) {
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      swipe.lock = Math.abs(dx) > Math.abs(dy) * 1.12 ? 1 : 2;   // 1 = 横向，2 = 纵向滚动
+    }
+    if (swipe.lock === 1) {
+      if (ev.cancelable) ev.preventDefault();
+      swipeXform(dx);
+    }
+  }, { passive: false });
+  function endSwipe(ev) {
+    if (!swipe.active) return;
+    swipe.active = false;
+    if (swipe.ignore || swipe.lock !== 1) return;
+    var ct = ev.changedTouches && ev.changedTouches[0];
+    var dx = ct ? ct.clientX - swipe.x : swipe.dx;
+    var dy = ct ? ct.clientY - swipe.y : 0;
+    var dt = Date.now() - swipe.t;
+    var dir = dx < 0 ? 1 : -1;
+    var horiz = Math.abs(dx) > Math.abs(dy) * 1.05;
+    var fast = dt <= 240 && Math.abs(dx) >= 22;          // 轻快一拂
+    var far = dt <= 1100 && Math.abs(dx) >= 50;          // 稳稳拖过一半
+    if (horiz && (fast || far) && canGo(dir)) commitSwipe(dir);
+    else snapBack();
+  }
+  document.addEventListener('touchend', endSwipe, { passive: true });
+  document.addEventListener('touchcancel', function () {
+    if (!swipe.active) return;
+    swipe.active = false;
+    if (swipe.lock === 1) snapBack();
+  }, { passive: true });
+  // 桌面端 / 外接键盘：左右方向键切换，与滑动手势同一逻辑
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var tg = ev.target;
+    if (tg && tg.closest && tg.closest('input,textarea,select,[contenteditable="true"]')) return;
+    var dir = ev.key === 'ArrowRight' ? 1 : -1;
+    if (canGo(dir)) { ev.preventDefault(); goBySwipe(dir); }
+  });
 
   /* ---------------- 事件 ---------------- */
   document.addEventListener('click', function (ev) {
