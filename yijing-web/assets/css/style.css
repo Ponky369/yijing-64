@@ -40,8 +40,7 @@ p{margin:0}
 /* ---------- 顶栏 ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
-  height:54px;padding:0 12px;background:color-mix(in srgb,var(--paper) 88%,transparent);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  height:54px;padding:0 12px;background:color-mix(in srgb,var(--paper) 97%,transparent);
   border-bottom:1px solid var(--line);
 }
 .topbar .tt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.2}
@@ -128,7 +127,7 @@ p{margin:0}
 .favline{margin-left:auto}
 .iconbtn.faved{color:var(--accent)}
 
-.tabs{position:sticky;top:54px;z-index:30;display:flex;gap:0;overflow:visible;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 2px}
+.tabs{position:sticky;top:54px;z-index:30;display:flex;gap:0;overflow:visible;background:color-mix(in srgb,var(--paper) 97%,transparent);border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 2px}
 .tabs a{flex:1 1 0;min-width:0;padding:10px 0 8px;text-align:center;font-size:clamp(10.8px,3.15vw,13.5px);line-height:1.25;color:var(--ink-3);border-bottom:2px solid transparent;letter-spacing:0;white-space:nowrap;text-decoration:none;transition:color .16s ease,border-color .16s ease}
 .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
 
@@ -330,7 +329,7 @@ textarea.note-area:focus{border-color:var(--accent)}
 .mini-hex a span{color:var(--ink-3);font-size:11px}
 
 /* 底部导航 */
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 97%,transparent);border-top:1px solid var(--line)}
 .bottomnav .in{display:flex;width:100%;max-width:780px}
 .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;transition:color .16s ease}
 .bottomnav a .i{font-size:17px;line-height:1;font-family:var(--kai)}
@@ -376,9 +375,9 @@ body.no-nav .bottomnav{display:none}
   .acc .ab .kvgrid{grid-template-columns:1fr}
   .acc .ab .kv,.acc .ab .kv:nth-child(odd){border-right:none}
 }
-/* 滑动切换：新板块自滑动方向一侧滑入，接在滑出动画之后 */
-@keyframes slideInNext{from{opacity:0;transform:translate3d(46px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes slideInPrev{from{opacity:0;transform:translate3d(-46px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-#app.slide-next{animation:slideInNext .28s cubic-bezier(.22,.8,.24,1) both}
-#app.slide-prev{animation:slideInPrev .28s cubic-bezier(.22,.8,.24,1) both}
+/* 滑动切换：新板块自滑动方向一侧轻滑入（仅 transform/opacity，走 GPU 合成层） */
+@keyframes slideInNext{from{opacity:.45;transform:translate3d(20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes slideInPrev{from{opacity:.45;transform:translate3d(-20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#app.slide-next{will-change:transform,opacity;animation:slideInNext .19s cubic-bezier(.22,.75,.3,1) both}
+#app.slide-prev{will-change:transform,opacity;animation:slideInPrev .19s cubic-bezier(.22,.75,.3,1) both}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

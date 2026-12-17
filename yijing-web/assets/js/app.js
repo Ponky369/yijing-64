@@ -42,13 +42,19 @@
     var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 1600);
   }
+  var appliedTheme = '', appliedFs = '';
   function applyTheme() {
     var t = S.theme;
     if (t === 'auto') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', t);
-    try { if (window.YJNative && window.YJNative.onTheme) window.YJNative.onTheme(t); } catch (e) { }
+    // 仅在真正变化时才写 DOM / 通知原生，避免每次切页都触发样式重算
+    if (t !== appliedTheme) {
+      appliedTheme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      try { if (window.YJNative && window.YJNative.onTheme) window.YJNative.onTheme(t); } catch (e) { }
+    }
     var sizes = { s: '14.5px', m: '16px', l: '18px' };
-    document.documentElement.style.setProperty('--fs', sizes[S.fs] || '16px');
+    var fs = sizes[S.fs] || '16px';
+    if (fs !== appliedFs) { appliedFs = fs; document.documentElement.style.setProperty('--fs', fs); }
   }
   if (window.matchMedia) {
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (S.theme === 'auto') applyTheme(); }); } catch (e) { }
@@ -152,20 +158,19 @@
     else if (r.route === 'search') { html = viewSearch(); title = '搜索'; sub = '卦名 · 卦序 · 关键词'; body.classList.remove('no-nav'); }
     else if (r.route === 'favs') { html = viewFavs(); title = '收藏与笔记'; sub = '本地保存'; body.classList.remove('no-nav'); }
     else if (r.route === 'settings') { html = viewSettings(); title = '设置'; sub = '离线 · 无网络权限'; body.classList.remove('no-nav'); }
-    if (app.style.transform || app.style.opacity || app.style.transition) { app.style.transition = 'none'; app.style.transform = ''; app.style.opacity = ''; }
     app.classList.remove('slide-next', 'slide-prev');
     app.innerHTML = html;
     document.getElementById('topbar').innerHTML = topbarHTML(title, sub, back);
     document.getElementById('bnav').innerHTML = bnavHTML(r.route, state.tab);
     window.scrollTo(0, 0);
     applyTheme();
+    clearTimeout(render._slideT);
     if (pendingSlide) {
+      // 新内容直接带入场动画类渲染（不做强制回流、不延迟），只跑合成层属性
       var pcls = pendingSlide === 'next' ? 'slide-next' : 'slide-prev';
-      pendingSlide = null; swipe.busy = false;
-      void app.offsetWidth;                     // 重启入场动画
+      pendingSlide = null; swipe.busy = false; clearTimeout(swipe.timer);
       app.classList.add(pcls);
-      clearTimeout(render._slideT);
-      render._slideT = setTimeout(function () { app.classList.remove('slide-next', 'slide-prev'); }, 360);
+      render._slideT = setTimeout(function () { app.classList.remove('slide-next', 'slide-prev'); }, 240);
     }
     if (r.route === 'search') { var inp = document.getElementById('searchInput'); if (inp) { inp.focus(); var v = inp.value; inp.setSelectionRange(v.length, v.length); } }
   }
@@ -416,8 +421,8 @@
     return '<div class="card"><div class="sec-title" style="margin-top:0">交互式六爻变卦<span class="hint">按真实阴阳计算</span></div><div id="bianBox">' + bianInner(h) + '</div>' +
       '<p class="note" style="margin-top:12px">规则：《周易》占法以老阳（九）、老阴（六）为动爻，动则阳变阴、阴变阳；本页不预存答案，每次点击都由六位阴阳实时翻转并查表得出之卦，可随心组合多爻同变。图片版「主卦 · 互卦 · 错卦 · 综卦」与「纳甲图」附于下方。</p></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + mini('错卦（六爻尽变）', cuo, '六爻阴阳全部反转，是互为相反的一面。') + mini('综卦（上下倒置）', zong, '全卦倒置 180°，换位而观。') + mini('互卦（2–4 爻 / 3–5 爻）', hu, '取二三四爻为下互、三四五爻为上互，察卦中潜藏之象。') + '</div>' +
-      '<div class="card"><span class="label">本卦关系图（主卦 · 互卦 · 错卦 · 综卦）</span><figure class="fig" style="margin-top:6px"><img loading="lazy" src="' + h.images.relations + '" alt="' + h.name + '卦 主互错综关系图"></figure><p class="figcap">图源：yj.wiki 六十四卦详解文章配图（现代表格化卦变关系图，非古籍古图）。</p></div>' +
-      '<div class="card"><span class="label">纳甲六亲世应图（京房纳甲）</span><figure class="fig" style="margin-top:6px"><img loading="lazy" src="' + h.images.najia + '" alt="' + h.name + '卦 纳甲图"></figure><p class="figcap">图源：yj.wiki 文章配图；纳甲六亲以宫五行为「我」推得。上方「概览」页附有程序重排的文字表，可对照。</p></div>';
+      '<div class="card"><span class="label">本卦关系图（主卦 · 互卦 · 错卦 · 综卦）</span><figure class="fig" style="margin-top:6px"><img loading="lazy" decoding="async" src="' + h.images.relations + '" alt="' + h.name + '卦 主互错综关系图"></figure><p class="figcap">图源：yj.wiki 六十四卦详解文章配图（现代表格化卦变关系图，非古籍古图）。</p></div>' +
+      '<div class="card"><span class="label">纳甲六亲世应图（京房纳甲）</span><figure class="fig" style="margin-top:6px"><img loading="lazy" decoding="async" src="' + h.images.najia + '" alt="' + h.name + '卦 纳甲图"></figure><p class="figcap">图源：yj.wiki 文章配图；纳甲六亲以宫五行为「我」推得。上方「概览」页附有程序重排的文字表，可对照。</p></div>';
   }
 
   /* 象意图 */
@@ -453,7 +458,7 @@
     ].map(function (s) { return '<div class="school"><div class="sh"><b>' + s[0] + '</b><span class="chip plain">' + s[1] + '</span></div><p>' + esc(s[2]) + '</p></div>'; }).join('');
     return '<div class="card"><div class="xy-head"><h3>' + esc(xy.title) + '</h3><p class="small muted">' + h.full + ' · 传统象意图谱（现代绘制）</p>' +
       '<div class="xy-badges"><span class="chip acc">现代象意图 · 非古籍原图</span><span class="chip">64 卦独立配图</span><span class="chip">逐元素解读</span></div></div></div>' +
-      '<div class="figwrap" id="xyFig"><img src="' + h.images.xiangyi + '" alt="' + h.name + '卦 象意图（现代绘制）">' + pins + '</div>' +
+      '<div class="figwrap" id="xyFig"><img decoding="async" src="' + h.images.xiangyi + '" alt="' + h.name + '卦 象意图（现代绘制）">' + pins + '</div>' +
       '<p class="hintline">点击图中朱色圆点，或点击下方条目，查看该元素的取象解读</p>' +
       '<div class="sec-title">图像出处与说明</div><div class="card"><div class="kvgrid stack">' +
       '<div class="kv"><span class="k">图名</span><span class="v">' + esc(xy.title) + '（本应用据画面所拟）</span></div>' +
@@ -630,8 +635,8 @@
       '<div class="setrow"><div class="k">正文字号<small>全文阅读字号</small></div>' + seg('fs', [['s', '小'], ['m', '中'], ['l', '大']], S.fs) + '</div></div>' +
       '<div class="card"><span class="label">数据</span>' +
       '<div class="setrow"><div class="k">本地数据<small>收藏 ' + Object.keys(S.favs).length + ' 卦 · 爻 ' + Object.keys(S.favLines).length + ' 条 · 笔记 ' + Object.keys(S.notes).filter(function (k) { return S.notes[k]; }).length + ' 条 · 浏览记录 ' + S.history.length + ' 条</small></div><button class="btn" data-act="wipe">清除全部本地数据</button></div></div>' +
-      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0.2）</p>' +
-      '<p class="tr" style="margin-top:6px">纯本地运行的单页应用：不联网、无请求、无账号、无追踪、无广告。所有数据与图片都在本文件夹内，断网或飞行模式下可完整使用。<br>手势：首页板块与卦内板块均可左右滑动切换，跟随手指、松手回弹；桌面端可用 ← → 方向键。</p>' +
+      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0.3）</p>' +
+      '<p class="tr" style="margin-top:6px">纯本地运行的单页应用：不联网、无请求、无账号、无追踪、无广告。所有数据与图片都在本文件夹内，断网或飞行模式下可完整使用。<br>手势：首页板块与卦内板块均可左右滑动切换（轻快一拂或横向拖过一小段即切；松手即换页，不等待、无回弹），新板块自滑动方向一侧轻滑入；知识库详情左右滑动翻篇。桌面端可用 ← → 方向键。</p>' +
       '<div class="label" style="margin-top:12px">内容来源</div><p class="tr small">· 经传原文：维基文库《周易》校勘本（开源整理，已核校）<br>· 白话译文与传统诸家解说：yj.wiki（易经百科）六十四卦详解<br>· 象意图、互错综关系图、纳甲图：yj.wiki（现代绘制 / 表格图）<br>· 象意元素解读、人生九领域、知识库：本应用整理撰写<br>· AI 解析总结（概览置顶）：由 AI 综合本卦经传、象意图与人生解读生成，仅供参考<br>· 卦序、八宫、世应、纳甲六亲、互错综、变卦：程序计算</p>' +
       '<div class="label" style="margin-top:12px">声明</div><p class="tr small">本应用为传统文化学习工具。人生解读为义理引申，「AI 解析总结」由模型自动生成、可能存在疏漏或偏差，均不构成医疗、法律、投资等专业建议；占断类内容仅作了解，请勿迷信。</p></div>';
   }
@@ -652,52 +657,18 @@
   }
   function goBySwipe(dir) {
     pendingSlide = dir > 0 ? 'next' : 'prev';
+    clearTimeout(swipe.timer);
+    swipe.timer = setTimeout(function () { swipe.busy = false; pendingSlide = null; }, 420);   // 兜底复位
     if (state.route === 'detail') {
       location.replace('#/hex/' + state.no + '/' + TABS[tabIndex(state.tab) + dir][0]);
     } else if (state.route === 'knowd') {
-      var i = knowIndex(); if (i < 0) { pendingSlide = null; swipe.busy = false; return; }
+      var i = knowIndex(); if (i < 0) { pendingSlide = null; return; }
       location.hash = '#/know/' + KNOW[(i + dir + KNOW.length) % KNOW.length].id;
     } else {
       var si = sectionIndex(state.route) + dir;
-      if (si < 0 || si >= SECTIONS.length) { pendingSlide = null; swipe.busy = false; return; }
+      if (si < 0 || si >= SECTIONS.length) { pendingSlide = null; return; }
       location.hash = SECTIONS[si][1];
     }
-  }
-  function resetAppMotion() {
-    var a = appEl(); if (!a) return;
-    a.style.transition = 'none'; a.style.transform = ''; a.style.opacity = '';
-  }
-  // 松手未达阈值：带回弹地滑回原位
-  function snapBack() {
-    var a = appEl(); if (!a) return;
-    a.classList.remove('slide-next', 'slide-prev');
-    a.style.transition = 'transform .3s cubic-bezier(.2,.85,.3,1), opacity .3s ease';
-    a.style.transform = 'translate3d(0,0,0)';
-    a.style.opacity = '1';
-    clearTimeout(swipe.timer);
-    swipe.timer = setTimeout(function () { resetAppMotion(); }, 330);
-  }
-  // 达到阈值：先顺势滑出，再由 render 让新板块自另一侧滑入
-  function commitSwipe(dir) {
-    var a = appEl(); if (!a) return;
-    swipe.busy = true;
-    a.classList.remove('slide-next', 'slide-prev');
-    a.style.transition = 'transform .14s cubic-bezier(.45,0,.75,.35), opacity .14s ease-in';
-    a.style.transform = 'translate3d(' + (dir > 0 ? -54 : 54) + 'px,0,0)';
-    a.style.opacity = '0.18';
-    clearTimeout(swipe.timer);
-    swipe.timer = setTimeout(function () { goBySwipe(dir); }, 120);
-  }
-  // 拖动跟手：内容随手指位移并带阻尼，到边界时更「拉不动」
-  function swipeXform(dx) {
-    var a = appEl(); if (!a) return;
-    var dir = dx < 0 ? 1 : -1;
-    var k = canGo(dir) ? 0.38 : 0.12;
-    var tx = Math.max(-36, Math.min(36, dx * k));
-    a.classList.remove('slide-next', 'slide-prev');
-    a.style.transition = 'none';
-    a.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0)';
-    a.style.opacity = String((1 - Math.min(Math.abs(tx) / 340, 0.1)).toFixed(3));
   }
   document.addEventListener('touchstart', function (ev) {
     if (ev.touches.length !== 1) { swipe.active = false; swipe.ignore = true; return; }
@@ -715,23 +686,21 @@
       }
     }
     swipe.active = true; swipe.ignore = ignore; swipe.lock = 0; swipe.dx = 0;
-    clearTimeout(swipe.timer);
     if (ignore) return;
     swipe.x = ev.touches[0].clientX; swipe.y = ev.touches[0].clientY; swipe.t = Date.now();
   }, { passive: true });
+  // 仅判定方向（不改任何样式）：锁定横向后阻止页面纵向滚动
   document.addEventListener('touchmove', function (ev) {
     if (!swipe.active || swipe.ignore || ev.touches.length !== 1) return;
     var dx = ev.touches[0].clientX - swipe.x, dy = ev.touches[0].clientY - swipe.y;
     swipe.dx = dx;
     if (!swipe.lock) {
-      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       swipe.lock = Math.abs(dx) > Math.abs(dy) * 1.12 ? 1 : 2;   // 1 = 横向，2 = 纵向滚动
     }
-    if (swipe.lock === 1) {
-      if (ev.cancelable) ev.preventDefault();
-      swipeXform(dx);
-    }
+    if (swipe.lock === 1 && ev.cancelable) ev.preventDefault();
   }, { passive: false });
+  // 松手即切：轻快一拂或拖过一小段即换页，不等待、无滑出阶段、无回弹
   function endSwipe(ev) {
     if (!swipe.active) return;
     swipe.active = false;
@@ -742,17 +711,12 @@
     var dt = Date.now() - swipe.t;
     var dir = dx < 0 ? 1 : -1;
     var horiz = Math.abs(dx) > Math.abs(dy) * 1.05;
-    var fast = dt <= 240 && Math.abs(dx) >= 22;          // 轻快一拂
-    var far = dt <= 1100 && Math.abs(dx) >= 50;          // 稳稳拖过一半
-    if (horiz && (fast || far) && canGo(dir)) commitSwipe(dir);
-    else snapBack();
+    var fast = dt <= 260 && Math.abs(dx) >= 18;          // 轻快一拂
+    var far = dt <= 1100 && Math.abs(dx) >= 44;          // 稳稳拖过一小段
+    if (horiz && (fast || far) && canGo(dir)) { swipe.busy = true; goBySwipe(dir); }
   }
   document.addEventListener('touchend', endSwipe, { passive: true });
-  document.addEventListener('touchcancel', function () {
-    if (!swipe.active) return;
-    swipe.active = false;
-    if (swipe.lock === 1) snapBack();
-  }, { passive: true });
+  document.addEventListener('touchcancel', function () { swipe.active = false; }, { passive: true });
   // 桌面端 / 外接键盘：左右方向键切换，与滑动手势同一逻辑
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
