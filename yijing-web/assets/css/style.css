@@ -126,10 +126,23 @@ p{margin:0}
 .favline{margin-left:auto}
 .iconbtn.faved{color:var(--accent)}
 
-.tabs{position:sticky;top:54px;z-index:30;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 8px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:10px 11px 8px;font-size:13.5px;color:var(--ink-3);border-bottom:2px solid transparent;letter-spacing:.04em;white-space:nowrap}
+.tabs{position:sticky;top:54px;z-index:30;display:flex;gap:0;overflow:visible;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 2px}
+.tabs a{flex:1 1 0;min-width:0;padding:10px 0 8px;text-align:center;font-size:clamp(10.8px,3.15vw,13.5px);line-height:1.25;color:var(--ink-3);border-bottom:2px solid transparent;letter-spacing:0;white-space:nowrap;text-decoration:none}
 .tabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+
+.ai-card{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--accent-soft) 0%,var(--card) 46%,var(--card) 100%);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-left:3px solid var(--accent);padding:14px 14px 12px}
+.ai-card::after{content:"易";position:absolute;right:-6px;bottom:-24px;font-family:var(--kai);font-size:94px;line-height:1;color:var(--accent);opacity:.055;pointer-events:none}
+.ai-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.ai-badge{display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fffaf0;background:var(--accent);border-radius:4px;padding:3px 6px;line-height:1}
+.ai-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.12em}
+.ai-note{margin-left:auto;font-size:10px;color:var(--ink-3);letter-spacing:.02em}
+.ai-k{font-family:var(--kai);font-size:21px;line-height:1.35;color:var(--ink);letter-spacing:.06em;font-weight:700;margin-bottom:5px}
+.ai-s{font-size:14.5px;line-height:1.9;color:var(--ink-2);text-align:justify;margin:0}
+.ai-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ai-tag{font-size:11px;line-height:1;padding:4px 8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--accent);background:color-mix(in srgb,var(--card) 55%,transparent);letter-spacing:.03em}
+.ai-a{margin-top:10px;padding:8px 10px;border-radius:6px;background:color-mix(in srgb,var(--accent-soft) 75%,var(--card));border:1px dashed color-mix(in srgb,var(--accent) 30%,var(--line));font-size:13px;line-height:1.75;color:var(--ink-2)}
+.ai-a b{color:var(--accent);margin-right:6px;font-size:11.5px;letter-spacing:.08em}
+.ai-decl{margin:9px 0 0;font-size:10.5px;line-height:1.65;color:var(--ink-3);letter-spacing:.01em}
 
 .quote{font-family:var(--kai);font-size:19px;line-height:1.95;letter-spacing:.05em;color:var(--ink);padding:12px 14px;background:linear-gradient(180deg,var(--card-2),transparent);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;margin:6px 0 12px}
 .quote small{display:block;font-family:var(--serif);font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:2px}

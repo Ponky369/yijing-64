@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -110,6 +111,17 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        /** 页面内左上角返回按钮：与系统返回键走同一套逻辑 */
+        @JavascriptInterface
+        public void back() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    onBackPressed();
+                }
+            });
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -138,7 +150,32 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        String url = web.getUrl();
+        // 在卦象详情（任意板块）按返回：直接回到软件主页，并清空历史，避免再返回时又跳回卦页
+        if (url != null && url.contains("#/hex/")) {
+            web.evaluateJavascript(
+                    "(function(){try{if(window.YJGoHome){window.YJGoHome();return;}}catch(e){}" +
+                    "location.replace(location.pathname + location.search + '#/home');})()",
+                    new ValueCallback<String>() {
+                        @Override
+                        public void onReceiveValue(String value) {
+                            if (web != null) {
+                                web.postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (web != null) web.clearHistory();
+                                    }
+                                }, 160);
+                            }
+                        }
+                    });
+            return;
+        }
+        if (web.canGoBack()) {
             web.goBack();
         } else {
             super.onBackPressed();

@@ -119,6 +119,9 @@
   }
 
   /* ---------------- 路由 ---------------- */
+  // 回主页：替换当前历史记录，避免在卦内切换标签后返回仍停留在卦页
+  function goHome() { location.replace(location.pathname + location.search + '#/home'); }
+  window.YJGoHome = goHome;
   var state = { route: 'home', no: 0, tab: 'overview', kid: '', activeEl: -1, bian: { no: 0, flip: {} } };
   function parseHash() {
     var h = location.hash.replace(/^#\/?/, '');
@@ -217,7 +220,7 @@
   function randomNo() { return Math.floor(Math.random() * 64) + 1; }
 
   /* ---------------- 详情页 ---------------- */
-  var TABS = [['overview', '概览'], ['gua', '卦辞'], ['tuan', '彖传'], ['daxiang', '大象'], ['yao', '六爻'], ['bian', '卦变'], ['xiangyi', '象意图'], ['life', '人生'], ['source', '资料']];
+  var TABS = [['overview', '概览'], ['life', '人生'], ['source', '资料'], ['gua', '卦辞'], ['tuan', '彖传'], ['daxiang', '大象'], ['yao', '六爻'], ['bian', '卦变'], ['xiangyi', '象意图']];
   function viewDetail(h) {
     var facts = yinyang(h.bits);
     var head = '<div class="card detail-hero">' +
@@ -226,7 +229,7 @@
       '<div class="sub">上' + triStr(h.upper) + ' · 下' + triStr(h.lower) + '</div>' +
       '<div class="chips"><span class="chip acc">' + h.palace.name + '宫 · ' + h.palace.type + '卦</span><span class="chip">五行 ' + h.palace.elem + '</span><span class="chip">世' + '二三四五六'.charAt(h.palace.shi - 1) + ' 应' + '二三四五六'.charAt(h.palace.ying - 1) + '</span><span class="chip">阳' + facts.yang + ' 阴' + facts.yin + '</span></div></div>' +
       '<button class="iconbtn favline' + (S.favs[h.no] ? ' faved' : '') + '" data-act="fav" data-no="' + h.no + '" aria-label="收藏">' + (S.favs[h.no] ? '★' : '☆') + '</button></div>';
-    var tabs = '<nav class="tabs">' + TABS.map(function (t) { return '<a href="#/hex/' + h.no + '/' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+    var tabs = '<nav class="tabs">' + TABS.map(function (t) { return '<a data-tablink="1" href="#/hex/' + h.no + '/' + t[0] + '" class="' + (state.tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav>';
     var body = '';
     switch (state.tab) {
       case 'gua': body = tabGua(h); break;
@@ -245,6 +248,14 @@
   /* 概览 */
   function tabOverview(h) {
     var f = yinyang(h.bits);
+    var ai = h.ai || { k: '', s: '', tags: [], a: '' };
+    var aiCard = '<div class="card ai-card">' +
+      '<div class="ai-head"><span class="ai-badge">AI</span><span class="ai-title">AI 解析总结</span><span class="ai-note">综合经传 · 象意 · 人生解读</span></div>' +
+      '<div class="ai-k">' + esc(ai.k) + '</div>' +
+      '<p class="ai-s">' + esc(ai.s) + '</p>' +
+      '<div class="ai-tags">' + (ai.tags || []).map(function (t) { return '<span class="ai-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '<div class="ai-a"><b>一句建议</b>' + esc(ai.a) + '</div>' +
+      '<p class="ai-decl">以上内容由 AI 通读本卦经传、象意图与人生解读后综合生成，属现代参考解读，并非古人原注，也不构成任何专业建议。</p></div>';
     var kv = '';
     function add(k, v, full) { kv += '<div class="kv' + (full ? ' full' : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
     add('卦名', '<b>' + h.name + '</b>（' + h.full + '）');
@@ -276,7 +287,7 @@
     var triTable = '<table class="table"><tr><th>卦</th><th>符号</th><th>自然</th><th>德性</th><th>五行</th><th>先天数</th><th>后天数</th><th>先天位</th><th>后天位</th><th>家庭</th></tr>' +
       [h.upper, h.lower].map(function (t) { return '<tr><td><b>' + (t === h.upper ? '上卦 ' : '下卦 ') + t.name + '</b></td><td style="font-size:18px">' + t.sym + '</td><td>' + t.nature + '</td><td>' + t.virtue + '</td><td>' + t.wuxing + '</td><td>' + t.xt_no + '</td><td>' + t.ht_no + '</td><td>' + t.xt_dir + '</td><td>' + t.ht_dir + '</td><td>' + t.family + '</td></tr>'; }).join('') + '</table>';
 
-    return '<div class="card"><div class="sec-title" style="margin-top:0">基础信息<span class="hint">不同体系分列，不混用</span></div><div class="kvgrid">' + kv + '</div></div>' +
+    return aiCard + '<div class="card"><div class="sec-title" style="margin-top:0">基础信息<span class="hint">不同体系分列，不混用</span></div><div class="kvgrid">' + kv + '</div></div>' +
       '<div class="card"><div class="sec-title" style="margin-top:0">八卦结构对照<span class="hint">先天 / 后天 两套口径</span></div><div style="overflow-x:auto">' + triTable + '</div></div>' +
       '<div class="card"><div class="sec-title" style="margin-top:0">纳甲 · 六亲 · 世应<span class="hint">京房纳甲体系（程序推算）</span></div><div style="overflow-x:auto"><table class="table"><tr><th>爻位</th><th>阴阳</th><th>纳甲</th><th>五行</th><th>六亲</th><th>世应</th><th>序</th></tr>' + rows + '</table></div>' +
       '<p class="small muted" style="margin-top:8px">伏神：' + fs + '。六亲以宫五行「' + h.palace.elem + '」为我推得：同我兄弟、生我父母、我生子孙、克我官鬼、我克妻财。</p></div>' +
@@ -609,18 +620,27 @@
       '<div class="setrow"><div class="k">正文字号<small>全文阅读字号</small></div>' + seg('fs', [['s', '小'], ['m', '中'], ['l', '大']], S.fs) + '</div></div>' +
       '<div class="card"><span class="label">数据</span>' +
       '<div class="setrow"><div class="k">本地数据<small>收藏 ' + Object.keys(S.favs).length + ' 卦 · 爻 ' + Object.keys(S.favLines).length + ' 条 · 笔记 ' + Object.keys(S.notes).filter(function (k) { return S.notes[k]; }).length + ' 条 · 浏览记录 ' + S.history.length + ' 条</small></div><button class="btn" data-act="wipe">清除全部本地数据</button></div></div>' +
-      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0）</p>' +
+      '<div class="card"><span class="label">关于本应用</span><p class="tr"><b>周易 · 六十四卦 离线全典</b>（本地网页版 v1.0.1）</p>' +
       '<p class="tr" style="margin-top:6px">纯本地运行的单页应用：不联网、无请求、无账号、无追踪、无广告。所有数据与图片都在本文件夹内，断网或飞行模式下可完整使用。</p>' +
-      '<div class="label" style="margin-top:12px">内容来源</div><p class="tr small">· 经传原文：维基文库《周易》校勘本（开源整理，已核校）<br>· 白话译文与传统诸家解说：yj.wiki（易经百科）六十四卦详解<br>· 象意图、互错综关系图、纳甲图：yj.wiki（现代绘制 / 表格图）<br>· 象意元素解读、人生九领域、知识库：本应用整理撰写<br>· 卦序、八宫、世应、纳甲六亲、互错综、变卦：程序计算</p>' +
-      '<div class="label" style="margin-top:12px">声明</div><p class="tr small">本应用为传统文化学习工具。人生解读为义理引申，不构成医疗、法律、投资等专业建议；占断类内容仅作了解，请勿迷信。</p></div>';
+      '<div class="label" style="margin-top:12px">内容来源</div><p class="tr small">· 经传原文：维基文库《周易》校勘本（开源整理，已核校）<br>· 白话译文与传统诸家解说：yj.wiki（易经百科）六十四卦详解<br>· 象意图、互错综关系图、纳甲图：yj.wiki（现代绘制 / 表格图）<br>· 象意元素解读、人生九领域、知识库：本应用整理撰写<br>· AI 解析总结（概览置顶）：由 AI 综合本卦经传、象意图与人生解读生成，仅供参考<br>· 卦序、八宫、世应、纳甲六亲、互错综、变卦：程序计算</p>' +
+      '<div class="label" style="margin-top:12px">声明</div><p class="tr small">本应用为传统文化学习工具。人生解读为义理引申，「AI 解析总结」由模型自动生成、可能存在疏漏或偏差，均不构成医疗、法律、投资等专业建议；占断类内容仅作了解，请勿迷信。</p></div>';
   }
 
   /* ---------------- 事件 ---------------- */
   document.addEventListener('click', function (ev) {
+    // 卦内板块切换：用 replace 替换当前记录，不在历史里堆积
+    var tl = ev.target.closest ? ev.target.closest('a[data-tablink]') : null;
+    if (tl) { ev.preventDefault(); var th = tl.getAttribute('href'); if (th) location.replace(th); return; }
     var t = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!t) return;
     var act = t.getAttribute('data-act');
-    if (act === 'back') { ev.preventDefault(); if (history.length > 1) history.back(); else location.hash = '#/home'; return; }
+    if (act === 'back') {
+      ev.preventDefault();
+      // 在 APK 内交给原生返回逻辑（卦页 → 主页并清空历史）；浏览器内直接替换为 #/home
+      if (window.YJNative && window.YJNative.back) { try { window.YJNative.back(); return; } catch (e) { } }
+      if (state.route === 'detail') { goHome(); return; }
+      if (history.length > 1) history.back(); else goHome(); return;
+    }
     if (act === 'theme') { ev.preventDefault(); S.theme = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark'; DB.set('theme', S.theme); applyTheme(); render(); return; }
     if (act === 'fav') {
       ev.preventDefault();

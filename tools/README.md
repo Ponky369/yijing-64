@@ -15,7 +15,8 @@ yj.wiki 文章(JSON) ──parse_yj.py──▶ yj_parsed.json ─┐
 2. **`parse_yj.py`**：解析文章 HTML → `yj_parsed.json`（卦辞/彖传/大象/六爻的白话译文、小象译文，以及京房、梅花、断易、邵雍、傅佩荣、传统、张氏、综合各家解说）。
 3. **`build_base.py`**：合并 `canon.json`（经文底本）与 `yj_parsed.json`，程序化推算先天八卦、京房八宫世应、纳甲六亲、伏神等 → `hex_base.json`。
 4. **`packs/pack_01.py` … `pack_08.py`**：每卦一体的「象意图标注 + 人生九大领域」文字数据，由作者逐图撰写。
-5. **`build_web.py`**：校验并把上述数据合并为前端使用的 `../yijing-web/data/hexagrams.js`（`window.YJ_HEX = [...]`）。
+5. **`ai_notes.py`**：64 卦的「AI 解析总结」文案（核心判断、解析、关键词、一句建议），由 AI 通读各卦经传、象意图与人生解读后生成；经 `build_web.py` 校验并入 `ai` 字段，展示在概览板块最前。
+6. **`build_web.py`**：校验并把上述数据合并为前端使用的 `../yijing-web/data/hexagrams.js`（`window.YJ_HEX = [...]`）。
 
 辅助脚本：
 
